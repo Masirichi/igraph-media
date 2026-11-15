@@ -66,6 +66,7 @@ function isOriginAllowed(req) {
   const defaultOrigins = [
     'https://igraphmedia.com.ng',
     'https://www.igraphmedia.com.ng',
+    'https://web.igraphmedia.com.ng',
     'https://igraph-media.vercel.app',
     'https://igraphmedia.com',
     'https://www.igraphmedia.com',
@@ -74,6 +75,15 @@ function isOriginAllowed(req) {
     'http://127.0.0.1:8080',
     'http://127.0.0.1:3000'
   ];
+
+  const isIgraphDomain = (urlStr) => {
+    try {
+      const u = new URL(urlStr);
+      return u.hostname.endsWith('igraphmedia.com.ng') || u.hostname.endsWith('igraphmedia.com');
+    } catch {
+      return false;
+    }
+  };
 
   const envOrigins = (process.env.ALLOWED_ORIGINS || '')
     .split(',')
@@ -90,14 +100,14 @@ function isOriginAllowed(req) {
     return process.env.NODE_ENV !== 'production';
   }
 
-  if (origin && allowed.has(origin)) {
+  if (origin && (allowed.has(origin) || isIgraphDomain(origin))) {
     return true;
   }
 
   if (referer) {
     try {
       const refUrl = new URL(referer);
-      if (allowed.has(refUrl.origin)) {
+      if (allowed.has(refUrl.origin) || isIgraphDomain(refUrl.origin)) {
         return true;
       }
     } catch {
